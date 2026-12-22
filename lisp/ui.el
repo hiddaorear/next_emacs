@@ -13,9 +13,26 @@
 (add-to-list 'default-frame-alist '(font . "Monaco-30"))
 (set-face-attribute 'default nil :font "Monaco-30")
 
-(let ((cjk "LXGW WenKai Mono"))        ; monospace Kai, pairs with Monaco
-  (dolist (charset '(han cjk-misc))
-    (set-fontset-font t charset (font-spec :family cjk))))
+;; Use LXGW WenKai Mono for Chinese.  The frame font set in default-frame-alist
+;; gives every GUI frame its own fontset, so the CJK family has to be set on
+;; that fontset, per frame -- a plain `(set-fontset-font t ...)' only changes
+;; the default fontset, which such frames never consult.
+(defun my/apply-cjk-font (frame)
+  "Use LXGW WenKai Mono for Chinese characters on FRAME."
+  (when (display-graphic-p frame)
+    (dolist (charset '(han cjk-misc))
+      (set-fontset-font nil charset
+                        (font-spec :family "LXGW WenKai Mono")
+                        frame))))
+
+(add-hook 'after-make-frame-functions #'my/apply-cjk-font)
+(my/apply-cjk-font (selected-frame))
+
+;; LXGW WenKai Mono's line metrics are 2px taller than Monaco's at the same
+;; point size.  While CJK IME composition flips between Latin and Chinese
+;; glyphs, that made a line grow and shrink by 2px.  Rescale the CJK font
+;; 5% smaller so both fonts produce the same line height.
+(add-to-list 'face-font-rescale-alist '("LXGW WenKai Mono" . 0.95))
 
 ;; Comfortable line spacing, like classic book leading.  A cons cell sets the
 ;; space above and below a line; put all of it ABOVE, because the hbar cursor
