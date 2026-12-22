@@ -27,3 +27,4 @@ projects.eld
 auto-save/
 auto-save-list/
 backups/
+.DS_Store
