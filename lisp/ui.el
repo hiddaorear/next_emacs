@@ -7,24 +7,24 @@
 ;; tango for a classic grey IDE look).
 (load-theme 'modus-operandi-tinted t)
 
-;; Pair a clean Latin monospace with a matching Chinese monospace so the two
-;; scripts stay aligned in code blocks and tables.  GUI only: a terminal frame
-;; always uses the terminal's own font.
-(set-face-attribute 'default nil
-                    :family "Monaco" :height 200)    ; 200 = 20 pt
+;; Default font (GUI).  The `:font' form plus the frame parameter is the most
+;; reliable way to set it on macOS.  This Retina build renders a point size
+;; noticeably smaller than other apps, so 30pt gives a comfortable ~20pt look.
+(add-to-list 'default-frame-alist '(font . "Monaco-30"))
+(set-face-attribute 'default nil :font "Monaco-30")
 
 (let ((cjk "LXGW WenKai Mono"))        ; monospace Kai, pairs with Monaco
   (dolist (charset '(han cjk-misc))
     (set-fontset-font t charset (font-spec :family cjk))))
 
 ;; Comfortable line spacing, like classic book leading.  A fraction of the
-;; line height; kept moderate so the cursor bar stays in proportion to text.
+;; line height; kept moderate so the cursor stays in proportion to text.
 (setq-default line-spacing 0.2)
 
-;; Quiet, tidy chrome: narrow fringes, thin dividers, a text-like cursor.
+;; Quiet, tidy chrome: narrow fringes, thin dividers, a block cursor.
 (fringe-mode '(4 . 4))
 (window-divider-mode 1)
-(setq-default cursor-type 'bar)
+(setq-default cursor-type 'box)
 (setq frame-title-format '("%b — Emacs"))
 
 ;; Open GUI frames fullscreen for an immersive writing space.  Use `maximized'
