@@ -45,10 +45,10 @@
 (fringe-mode '(4 . 4))
 (window-divider-mode 1)
 
-;; A filled rectangle the size of the text.  The font height is 40px at 30pt;
-;; the line box is 50px because of line-spacing, which made a `box' cursor
-;; look too tall.  `hbar' lets us set the height to the font height exactly.
-(setq-default cursor-type '(hbar . 40))
+;; A slim vertical bar, 8px wide (the width is adjustable).  It is as tall as
+;; the line box (~48px with the line-spacing above the text); `hbar' cannot
+;; be made narrower -- its width is the glyph's own (18px Latin, 28px CJK).
+(setq-default cursor-type '(bar . 8))
 (setq frame-title-format '("%b — Emacs"))
 
 ;; Open GUI frames fullscreen for an immersive writing space.  Use `maximized'
