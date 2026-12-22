@@ -55,5 +55,90 @@
 ;; instead of `fullboth' to fill the current Space instead of a new one.
 (add-to-list 'default-frame-alist '(fullscreen . fullboth))
 
+;; The bottom line -- minibuffer input, echo-area messages and the awesome-tray
+;; strip -- uses a smaller default face than the text area.  Remap `default'
+;; only in those buffers; the global default face (and the editing text) is
+;; untouched.  0.75 of the 30pt default is about 22.5pt.
+(defconst my/bottom-line-height 0.75)
+
+(defun my/bottom-line-remap ()
+  "Remap `default' to `my/bottom-line-height' in the current buffer."
+  (unless (member (list :height my/bottom-line-height)
+                  (cdr (assq 'default face-remapping-alist)))
+    (face-remap-add-relative 'default :height my/bottom-line-height)))
+
+(add-hook 'minibuffer-setup-hook #'my/bottom-line-remap)
+(dolist (buf '(" *Minibuf-0*" " *Echo Area 0*" " *Echo Area 1*"))
+  (with-current-buffer (get-buffer-create buf)
+    (my/bottom-line-remap)))
+
+;; A minibuffer round trip clears buffer-local state in ` *Minibuf-0*', so
+;; restore its remap when the minibuffer is exited.
+(defun my/remap-echo-area ()
+  "Restore the bottom-line font remap in the echo-area buffer."
+  (when (get-buffer " *Minibuf-0*")
+    (with-current-buffer " *Minibuf-0*"
+      (my/bottom-line-remap))))
+
+(add-hook 'minibuffer-exit-hook #'my/remap-echo-area)
+
+;; awesome-tray right-aligns its text with `:align-to', whose numbers count
+;; columns in the frame's canonical character width.  Our bottom-line remap
+;; makes the text 0.75 smaller, so scale that number by the same factor or the
+;; tray stops short of the right edge and leaves a gap.
+(defun my/awesome-tray-scale-align (orig text)
+  "Call ORIG with TEXT, then align the tray text by its measured pixel width.
+A number in a `:align-to' spec counts columns in the frame's canonical
+character width.  The bottom line is scaled, so that count no longer
+matches the text; measure the rendered text instead."
+  (funcall orig text)
+  (when (and (bound-and-true-p awesome-tray-mode)
+             (eq awesome-tray-position 'right)
+             (stringp awesome-tray-text))
+    (let* ((s awesome-tray-text)
+           (off (if awesome-tray-second-line 1 0))
+           (disp (get-text-property off 'display s)))
+      (when (and (consp disp) (eq (car disp) 'space))
+        (let ((al (plist-get (cdr disp) :align-to)))
+          (when (and (consp al) (eq (car al) '-) (numberp (car (last al))))
+            (let* ((wid (car (last al)))
+                   (win (catch 'win
+                          (dolist (fr (frame-list))
+                            (when (eq (framep fr) 'ns)
+                              (let ((w (minibuffer-window fr)))
+                                (when (and (window-live-p w)
+                                           (eq (window-buffer w) (get-buffer " *Minibuf-0*")))
+                                  (throw 'win w))))))))
+              ;; Without a GUI window to measure in, keep the original
+              ;; (unscaled) column count: it overstates the room the smaller
+              ;; text needs, so it leaves a gap but never wraps.
+              (when win
+                (let* ((from (+ (with-current-buffer " *Minibuf-0*" (point-min))
+                                off 2))
+                       (to (with-current-buffer " *Minibuf-0*" (point-max)))
+                       (px (car (with-selected-frame (window-frame win)
+                                  (window-text-pixel-size win from to)))))
+                  (when (> px (* 0.5 (frame-char-width (window-frame win)) wid))
+                    (let* ((cols (+ (/ px (float (frame-char-width (window-frame win))))
+                                    0.1))
+                           (newal (append (butlast al) (list cols)))
+                           (newdisp (cons 'space (plist-put (copy-sequence (cdr disp))
+                                                            :align-to newal))))
+                      (put-text-property off (+ off 2) 'display newdisp s)
+                      (setq awesome-tray-text s)
+                      (dolist (o awesome-tray-overlays)
+                        (when (overlay-buffer o)
+                          (overlay-put o 'after-string s)))
+                      (with-current-buffer " *Minibuf-0*"
+                        (let ((inhibit-read-only t))
+                          (delete-region (point-min) (point-max))
+                          (insert s))))))))))))))
+
+(with-eval-after-load 'awesome-tray
+  (advice-add 'awesome-tray-set-text :around #'my/awesome-tray-scale-align)
+  (add-hook 'after-make-frame-functions
+            (lambda (&rest _)
+              (run-at-time 0.05 nil #'awesome-tray-update))))
+
 (provide 'ui)
 ;;; ui.el ends here
