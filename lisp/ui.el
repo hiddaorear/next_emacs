@@ -17,9 +17,12 @@
   (dolist (charset '(han cjk-misc))
     (set-fontset-font t charset (font-spec :family cjk))))
 
-;; Comfortable line spacing, like classic book leading.  A fraction of the
-;; line height; kept moderate so the cursor stays in proportion to text.
-(setq-default line-spacing 0.2)
+;; Comfortable line spacing, like classic book leading.  A cons cell sets the
+;; space above and below a line; put all of it ABOVE, because the hbar cursor
+;; is drawn at the bottom of the line box -- spacing below would push the
+;; cursor away from the text.  Integer cons values are pixels: (8 . 0) keeps
+;; the same 50px line height as the float 0.2 we used before.
+(setq-default line-spacing '(8 . 0))
 
 ;; Quiet, tidy chrome: narrow fringes, thin dividers, a block cursor.
 (fringe-mode '(4 . 4))
