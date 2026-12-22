@@ -6,6 +6,27 @@
 (add-hook 'text-mode-hook #'visual-line-mode)
 (setq word-wrap-by-category t)           ; cleaner CJK line breaking
 
+;; `line-spacing' is applied to a display line via its newline, so a final
+;; line without a trailing newline is shorter -- and its height jumps while
+;; CJK IME composition is active.  Keep a trailing newline while editing
+;; (`require-final-newline' already handles saving).
+(defun my/ensure-final-newline (&rest _)
+  "Give the current buffer a trailing newline without moving point."
+  (when (and (not buffer-read-only)
+             (> (buffer-size) 0)
+             (not (eq (char-before (point-max)) ?\n)))
+    (let ((was-eob (eobp))
+          (inhibit-modification-hooks t))
+      (save-excursion
+        (goto-char (point-max))
+        (insert "\n"))
+      (when was-eob
+        (goto-char (1- (point-max)))))))
+
+(add-hook 'text-mode-hook
+          (lambda ()
+            (add-hook 'after-change-functions #'my/ensure-final-newline nil t)))
+
 ;; Paragraph filling and sentence handling.
 (setq-default fill-column 80)
 (setq sentence-end-double-space nil)     ; one space after a period is enough
