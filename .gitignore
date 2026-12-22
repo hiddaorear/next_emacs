@@ -20,3 +20,10 @@ elpa/
 history
 recentf.eld
 eln-cache
+
+# Runtime state (written by Emacs, not configuration)
+places.eld
+projects.eld
+auto-save/
+auto-save-list/
+backups/

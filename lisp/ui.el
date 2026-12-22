@@ -21,10 +21,12 @@
 ;; line height; kept moderate so the cursor stays in proportion to text.
 (setq-default line-spacing 0.2)
 
-;; Quiet, tidy chrome: narrow fringes, thin dividers, a block cursor.
+;; Quiet, tidy chrome: narrow fringes, thin dividers, a slim cursor.
 (fringe-mode '(4 . 4))
 (window-divider-mode 1)
-(setq-default cursor-type 'box)
+;; A 4px vertical bar stays visible without covering the character; adjust
+;; the width to taste, or use `(hbar . N)' for a short underline instead.
+(setq-default cursor-type '(bar . 4))
 (setq frame-title-format '("%b — Emacs"))
 
 ;; Open GUI frames fullscreen for an immersive writing space.  Use `maximized'
