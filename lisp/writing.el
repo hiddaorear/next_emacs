@@ -6,6 +6,9 @@
 (add-hook 'text-mode-hook #'visual-line-mode)
 (setq word-wrap-by-category t)           ; cleaner CJK line breaking
 
+;; Show line numbers in the left margin (built-in, fast C implementation).
+(add-hook 'text-mode-hook #'display-line-numbers-mode)
+
 ;; `line-spacing' is applied to a display line via its newline, so a final
 ;; line without a trailing newline is shorter -- and its height jumps while
 ;; CJK IME composition is active.  Keep a trailing newline while editing
